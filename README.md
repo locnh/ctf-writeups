@@ -40,6 +40,13 @@ Each writeup has a difficulty from 1 to 5, shown as chili peppers (🌶️) in t
 | HTB | challenge | [secure-notes](writeups/htb/challenges/web/secure-notes/README.md) | web | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
 | HTB | challenge | [offlinea](writeups/htb/challenges/web/offlinea/README.md) | web | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
 | HTB | challenge | [lucky-dice](writeups/htb/challenges/misc/lucky-dice/README.md) | misc | 🌶️🌶️🌶️ (3/5) | 🏁 | 🤖 |
+| HTB | challenge | [distract-and-destroy](writeups/htb/challenges/blockchain/distract-and-destroy/README.md) | blockchain | 🌶️ (1/5) | 🏁 | 🤖 |
+| HTB | challenge | [honor-among-thieves](writeups/htb/challenges/blockchain/honor-among-thieves/README.md) | blockchain | 🌶️ (1/5) | 🏁 | 🤖 |
+| HTB | challenge | [xo-xo-exploit](writeups/htb/challenges/web/xo-xo-exploit/README.md) | web | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
+| HTB | challenge | [like-a-glove](writeups/htb/challenges/ai-ml/like-a-glove/README.md) | ai-ml | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
+| HTB | challenge | [space-hacker-tracker](writeups/htb/challenges/ai-ml/space-hacker-tracker/README.md) | ai-ml | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
+| HTB | challenge | [prometheon](writeups/htb/challenges/ai-ml/prometheon/README.md) | ai-ml | 🌶️🌶️ (2/5) | 🏁 | 🤖 |
+| HTB | challenge | [lost-in-hyperspace](writeups/htb/challenges/ai-ml/lost-in-hyperspace/README.md) | ai-ml | 🌶️🌶️🌶️ (3/5) | 🏁 | 🤖 |
 
 ### secfest26 (event closed, flags published)
 
