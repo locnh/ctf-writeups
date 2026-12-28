@@ -115,3 +115,4 @@ Each writeup has a difficulty from 1 to 5, shown as chili peppers (🌶️) in t
 | HTB | swisspost-cybersec | [ridiculed](writeups/htb/swisspost-cybersec/forensics/ridiculed/README.md) | forensics | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 💪 |
 | HTB | swisspost-cybersec | [system-monitoring](writeups/htb/swisspost-cybersec/forensics/system-monitoring/README.md) | forensics | 🌶️🌶️🌶️ (3/5) | 🏁 | 💪 |
 | HTB | swisspost-cybersec | [the-empire-is-at-risk](writeups/htb/swisspost-cybersec/forensics/the-empire-is-at-risk/README.md) | forensics | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 💪 |
+| HTB | swisspost-cybersec | [the-river-of-snakes](writeups/htb/swisspost-cybersec/forensics/the-river-of-snakes/README.md) | forensics | 🌶️🌶️ (2/5) | 🏁 | 💪 |
