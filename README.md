@@ -106,3 +106,12 @@ Each writeup has a difficulty from 1 to 5, shown as chili peppers (🌶️) in t
 | HTB | try-out | [dont-panic](writeups/htb/try-out/reversing/dont-panic/README.md) | reversing | 🌶️🌶️🌶️ (3/5) | 🏁 | 🤖 |
 | HTB | try-out | [tunnelmadness](writeups/htb/try-out/reversing/tunnelmadness/README.md) | reversing | 🌶️🌶️🌶️ (3/5) | 🏁 | 🤖 |
 | HTB | try-out | [satellite-hijack](writeups/htb/try-out/reversing/satellite-hijack/README.md) | reversing | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 🤖 |
+
+### swisspost-cybersec (event in progress, writeups kept local)
+
+| Platform | Event | Challenge | Category | Difficulty | Status | Auto solve |
+|---|---|---|---|---|---|---|
+| HTB | swisspost-cybersec | [metaverse](writeups/htb/swisspost-cybersec/forensics/metaverse/README.md) | forensics | 🌶️🌶️🌶️ (3/5) | 🏁 | 💪 |
+| HTB | swisspost-cybersec | [ridiculed](writeups/htb/swisspost-cybersec/forensics/ridiculed/README.md) | forensics | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 💪 |
+| HTB | swisspost-cybersec | [system-monitoring](writeups/htb/swisspost-cybersec/forensics/system-monitoring/README.md) | forensics | 🌶️🌶️🌶️ (3/5) | 🏁 | 💪 |
+| HTB | swisspost-cybersec | [the-empire-is-at-risk](writeups/htb/swisspost-cybersec/forensics/the-empire-is-at-risk/README.md) | forensics | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 💪 |
