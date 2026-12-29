@@ -107,7 +107,7 @@ Each writeup has a difficulty from 1 to 5, shown as chili peppers (🌶️) in t
 | HTB | try-out | [tunnelmadness](writeups/htb/try-out/reversing/tunnelmadness/README.md) | reversing | 🌶️🌶️🌶️ (3/5) | 🏁 | 🤖 |
 | HTB | try-out | [satellite-hijack](writeups/htb/try-out/reversing/satellite-hijack/README.md) | reversing | 🌶️🌶️🌶️🌶️ (4/5) | 🏁 | 🤖 |
 
-### swisspost-cybersec (event in progress, writeups kept local)
+### swisspost-cybersec (event closed, flags published)
 
 | Platform | Event | Challenge | Category | Difficulty | Status | Auto solve |
 |---|---|---|---|---|---|---|
