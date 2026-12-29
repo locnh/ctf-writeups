@@ -53,13 +53,13 @@ none (no source provided)
 2. Parse `src/Logs/Microsoft-Windows-Sysmon%4Operational.evtx` with `python-evtx`. There are 21,570 records; 14 are Event ID 10 (process access). List them with source, target and access:
 
    ```
-   2024-09-13 13:35:24.179  wininit.exe (548)   -> lsass.exe (712)      0x001fffff  T1003
-   2024-09-13 13:35:24.179  csrss.exe (472)     -> lsass.exe (712)      0x001fffff  T1003
+   2024-09-13 13:35:18.865  wininit.exe (548)   -> lsass.exe (712)      0x001fffff  T1003
+   2024-09-13 13:35:18.865  csrss.exe (472)     -> lsass.exe (712)      0x001fffff  T1003
    ...
    2024-09-13 13:42:56.214  powershell.exe (7956) -> rundll32.exe (8996) 0x001fffff  T1055.001
    ```
 
-   The two `lsass.exe` entries are normal boot activity (`wininit`/`csrss` at 13:35:24, right after the 13:35:18 boot). The malicious one is the PowerShell -> rundll32 access at 13:42:56.214, with RuleName `technique_id=T1055.001,technique_name=Dynamic-link Library Injection`.
+   Timestamps above are the Sysmon `UtcTime` field. The two `lsass.exe` entries are normal boot activity (`wininit`/`csrss` at 13:35:18.865 UtcTime; TimeCreated 13:35:24.179, right after the 13:35:18 boot). The malicious one is the PowerShell -> rundll32 access at 13:42:56.214, with RuleName `technique_id=T1055.001,technique_name=Dynamic-link Library Injection`.
 
 3. Question 1 — the malicious process. The Event ID 10 source is `powershell.exe`, **PID 7956** (13:42:56.214). Its creation event (Event ID 1, 13:42:44.254) shows:
 
