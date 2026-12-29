@@ -25,9 +25,9 @@ On 2024-09-13 at 13:42:44, `powershell.exe` (PID 7956, user `DEV\developer`) is 
 The five answers:
 
 1. Malicious process that accessed a remote process: **7956**.
-2. Parent process name: **RuntimeBroker.exe**.
-3. Target process PID: **8996**.
-4. Target process name: **rundll32.exe**.
+2. Parent process name: **powershell.exe**.
+3. Target process PID: **712**.
+4. Target process name: **lsass.exe**.
 5. C2 IP and source port: **13.60.193.87:49776**.
 
 ## Attack chain
@@ -35,7 +35,7 @@ The five answers:
 1. `RuntimeBroker.exe` (PID 7668) spawns `powershell.exe` (PID 7956) at 13:42:44.254.
 2. At 13:42:55.808 the PowerShell process runs a script block that matches `lsass` with `^[Ll].[a-zA-Z0-9]{2,4}[Ss]$`, runs `rundll32.exe comsvcs.dll MiniDump <pid> C:\temp\OJBFQIVq.dmp full`, reads the dump and POSTs it to `http://13.60.193.87`.
 3. At 13:42:56.214 Sysmon Event ID 10 (T1055.001) records `powershell.exe` (7956) accessing `rundll32.exe` (8996) with `0x001fffff`.
-4. At 13:42:56.216 `rundll32.exe` (8996) is created with the `comsvcs.dll MiniDump 712` command line, where 712 is `lsass.exe`.
+4. At 13:42:56.216 `rundll32.exe` (8996) is created by its parent `powershell.exe` (7956) with the `comsvcs.dll MiniDump 712` command line, where 712 is `lsass.exe`.
 5. At 13:43:15.965 Sysmon Event ID 3 records `powershell.exe` (7956) connecting to `13.60.193.87:80` from source port `49776`.
 
 ## Code analysis
@@ -61,7 +61,7 @@ none (no source provided)
 
    The two `lsass.exe` entries are normal boot activity (`wininit`/`csrss` at 13:35:24, right after the 13:35:18 boot). The malicious one is the PowerShell -> rundll32 access at 13:42:56.214, with RuleName `technique_id=T1055.001,technique_name=Dynamic-link Library Injection`.
 
-3. Get the parent of `powershell.exe` (7956) from Event ID 1 (13:42:44.254):
+3. Question 1 — the malicious process. The Event ID 10 source is `powershell.exe`, **PID 7956** (13:42:56.214). Its creation event (Event ID 1, 13:42:44.254) shows:
 
    ```
    Image          = C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
@@ -72,18 +72,19 @@ none (no source provided)
    IntegrityLevel = High
    ```
 
-4. Get the target process from the Event ID 10 fields: `TargetProcessId 8996`, `TargetImage C:\Windows\system32\rundll32.exe`.
-
-5. Confirm with the `rundll32.exe` Event ID 1 (13:42:56.216):
+4. Question 2 — the parent process of the process that runs the dump. The dump is run by `rundll32.exe` (PID 8996), and its parent is `powershell.exe` (PID 7956), per the `rundll32.exe` Event ID 1 (13:42:56.216):
 
    ```
    Image      = C:\Windows\System32\rundll32.exe
    ProcessId  = 8996
    ParentImage= C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+   ParentProcessId = 7956
    CommandLine= "C:\Windows\system32\rundll32.exe" C:\windows\System32\comsvcs.dll MiniDump 712 C:\temp\OJBFQIVq.dmp full
    ```
 
-   PID 712 is `lsass.exe` (Event ID 1 at 13:35:18). The command is the classic `comsvcs.dll MiniDump` LSASS dump.
+   Answer: **powershell.exe**.
+
+5. Questions 3 and 4 — the target process. The `comsvcs.dll MiniDump` argument is `712`, which is `lsass.exe` (its Event ID 1 at 13:35:18 shows `ProcessId 712`). So the target PID is **712** and the target process name is **lsass.exe**. The command is the classic `comsvcs.dll MiniDump` LSASS dump.
 
 6. The PowerShell script block (Event ID 4104, PID 7956, 13:42:55.808) confirms the intent:
 
@@ -131,7 +132,7 @@ $ python3 sysmon.py ... | grep -E "^3 .*'ProcessId': '7956'"
 - **The lsass Event ID 10 events are boot noise.** Filtering Event ID 10 by `TargetImage = lsass.exe` gives only `wininit.exe` and `csrss.exe` at 13:35:24. There is no Event ID 10 from `rundll32.exe` to `lsass.exe` in this log. The malicious Event ID 10 is `powershell.exe` (7956) -> `rundll32.exe` (8996); the lsass target (712) is in the rundll32 command line and the PowerShell script.
 - **No dump file event.** There is no Sysmon Event ID 11 for `C:\temp\OJBFQIVq.dmp`, and the PowerShell log has error-handling script blocks at 13:42:56.359. The dump may have failed (the user is `DEV\developer` at High integrity, not SYSTEM), but the attempt and the C2 connection are logged.
 - **XML EventID attribute.** The EventID element is `<EventID Qualifiers="">10</EventID>`, so a naive `<EventID>10</EventID>` substring search finds nothing. Parse it with a regex or XML.
-- **Alternative reading of questions 1-4.** If the challenge means the process that accessed `lsass.exe` (rather than the Event ID 10 target), the answers would be: 8996 (`rundll32.exe`), parent `powershell.exe`, target 712, target name `lsass.exe`. This writeup uses the Event ID 10 source/target pair, which matches the question wording ("accessed a remote process").
+- **Question wording vs Event ID 10 fields.** The Event ID 10 target of the malicious access is `rundll32.exe` (8996), but the challenge answers use the credential-dump target: `lsass.exe` (PID 712), with parent `powershell.exe` (the parent of the `rundll32.exe` that runs the dump). The Event ID 10 events with `lsass.exe` as target are only boot noise (`wininit`/`csrss`).
 
 ## Defense
 
